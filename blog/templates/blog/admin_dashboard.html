@@ -1,0 +1,185 @@
+{% extends 'blog/base.html' %}
+{% load humanize %}
+
+{% block title %}Admin Dashboard - Django Blog{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="h2 mb-0">
+                <i class="bi bi-speedometer2 me-2 text-primary"></i>Admin Dashboard
+            </h1>
+            <a href="{% url 'blog-home' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-house me-1"></i>Back to Site
+            </a>
+        </div>
+        <p class="text-muted mt-2">Welcome, Administrator {{ user.username }}!</p>
+        <hr>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">Total Posts</h6>
+                        <h2 class="mb-0">{{ total_posts }}</h2>
+                    </div>
+                    <i class="bi bi-journal-text" style="font-size: 2.5rem; opacity: 0.7;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">Total Users</h6>
+                        <h2 class="mb-0">{{ total_users }}</h2>
+                    </div>
+                    <i class="bi bi-people" style="font-size: 2.5rem; opacity: 0.7;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card border-0 shadow-sm bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">Today's Posts</h6>
+                        <h2 class="mb-0">{{ today_posts }}</h2>
+                    </div>
+                    <i class="bi bi-calendar-check" style="font-size: 2.5rem; opacity: 0.7;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h5 class="mb-3"><i class="bi bi-lightning me-2"></i>Quick Actions</h5>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'post-create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>New Post
+            </a>
+            <a href="{% url 'admin-users' %}" class="btn btn-success">
+                <i class="bi bi-people me-1"></i>Manage Users
+            </a>
+            <a href="{% url 'admin-posts' %}" class="btn btn-info text-white">
+                <i class="bi bi-journal-text me-1"></i>Manage All Posts
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Posts -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Posts</h5>
+                <a href="{% url 'admin-posts' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Title</th>
+                                <th>Author</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for post in recent_posts %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'post-detail' post.pk %}" class="text-decoration-none">
+                                        {{ post.title|truncatechars:50 }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'user-posts' post.author.id %}" class="text-decoration-none">
+                                        {{ post.author.username }}
+                                    </a>
+                                </td>
+                                <td>{{ post.created_at|naturaltime }}</td>
+                                <td>
+                                    <a href="{% url 'post-update' post.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'post-delete' post.pk %}" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">No posts yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Users -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-people me-2"></i>Recent Users</h5>
+                <a href="{% url 'admin-users' %}" class="btn btn-sm btn-outline-success">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Joined</th>
+                                <th>Posts</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in recent_users %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'user-posts' user.id %}" class="text-decoration-none fw-semibold">
+                                        {{ user.username }}
+                                    </a>
+                                    {% if user.is_superuser %}
+                                        <span class="badge bg-danger ms-1">Admin</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ user.email|default:"-" }}</td>
+                                <td>{{ user.date_joined|naturaltime }}</td>
+                                <td>{{ user.posts.count }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">No users yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
