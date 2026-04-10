@@ -1,243 +1,364 @@
-# Django Blog Application
+# Modern Blog
 
-A complete, production-ready blog application built with Django 5.1+ and Bootstrap 5.
-Features full CRUD operations, user authentication, admin dashboard, and Docker support.
+A full-stack blog application with Django REST API backend and React.js frontend. Features JWT authentication, full CRUD operations, search, admin dashboard, and a modern responsive UI.
+
+![Django](https://img.shields.io/badge/Django-5.1-green.svg)
+![React](https://img.shields.io/badge/React-18-blue.svg)
+![Docker](https://img.shields.io/badge/Docker-Ready-blue.svg)
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      Modern Blog                            │
+├─────────────────────────────────────────────────────────────┤
+│  Frontend (React)        │  Backend (Django REST API)         │
+│  ─────────────────       │  ────────────────────────          │
+│  • React 18              │  • Django 5.1+                     │
+│  • Vite                  │  • Django REST Framework           │
+│  • React Router v6       │  • JWT Authentication              │
+│  • Tailwind CSS          │  • SQLite (dev) / PostgreSQL       │
+│  • Axios                 │  • CORS enabled                    │
+│  • Lucide Icons          │  • Admin endpoints                 │
+└─────────────────────────────────────────────────────────────┘
+```
 
 ## Features
 
-- **Full Authentication System**: Register, login, logout with role-based redirects
-- **CRUD Operations**: Create, Read, Update, Delete blog posts
-- **Author-based Permissions**: Only authenticated users can create posts, only authors can edit/delete their posts
-- **Custom Admin Dashboard**: Bootstrap-styled admin panel for managing users and posts
-- **Pagination**: Posts are paginated (5 per page)
-- **Search Functionality**: Search posts by title or content
-- **Responsive Design**: Built with Bootstrap 5 for mobile-first responsive design
-- **Success Messages**: User feedback for all actions
-- **Docker Support**: Ready for containerized deployment
-- **Clean UI**: Modern, professional interface with Bootstrap Icons
+### Core Features
+- **JWT Authentication**: Secure login with access/refresh tokens
+- **Full CRUD**: Create, read, update, delete blog posts
+- **Author Permissions**: Only authors can edit/delete their posts
+- **Search**: Full-text search across post titles and content
+- **Pagination**: Efficient pagination for post listings
+- **Responsive Design**: Mobile-first Tailwind CSS styling
+
+### Frontend Features
+- Modern React 18 with hooks
+- Client-side routing with React Router
+- Glass-morphism navbar with scroll effects
+- Animated transitions and hover effects
+- Protected routes for authenticated users
+- Form validation with error handling
+
+### API Features
+- RESTful API with Django REST Framework
+- JWT token authentication (SimpleJWT)
+- Automatic token refresh
+- CORS configuration for frontend
+- Admin endpoints for dashboard stats
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| **Backend** | Python 3.11, Django 5.1+, Django REST Framework |
+| **Frontend** | React 18, Vite, Tailwind CSS, React Router v6 |
+| **Auth** | JWT (djangorestframework-simplejwt) |
+| **Database** | SQLite (dev), PostgreSQL (production ready) |
+| **Container** | Docker, Docker Compose |
+| **Icons** | Lucide React |
 
 ## Project Structure
 
 ```
 django-blog-app/
-├── blog/                       # Blog application
-│   ├── migrations/
-│   ├── templates/blog/
-│   │   ├── admin_dashboard.html    # Custom admin dashboard
-│   │   ├── admin_posts.html        # Manage all posts
-│   │   ├── admin_users.html        # Manage all users
-│   │   ├── base.html               # Base template with navbar
-│   │   ├── confirm_delete.html
-│   │   ├── confirm_delete_user.html
-│   │   ├── home.html               # Post list with pagination
-│   │   ├── login.html
-│   │   ├── post_detail.html
-│   │   ├── post_form.html          # Create/Update post
-│   │   ├── register.html
-│   │   └── user_posts.html         # User's posts page
-│   ├── admin.py
-│   ├── apps.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-├── blog_project/               # Django project settings
-│   ├── __init__.py
-│   ├── asgi.py
+├── blog/                      # Django App
+│   ├── api_views.py           # REST API views
+│   ├── api_urls.py            # API routes
+│   ├── serializers.py         # DRF serializers
+│   ├── models.py              # Post model
+│   └── views.py               # Home redirect only
+│
+├── blog_project/              # Django Project Settings
 │   ├── settings.py
-│   ├── urls.py
-│   └── wsgi.py
-├── data/                       # SQLite database directory
-├── staticfiles/                # Collected static files
-├── .dockerignore               # Docker ignore rules
-├── .gitignore                  # Git ignore rules
-├── Dockerfile                  # Docker image definition
-├── docker-compose.yml          # Docker Compose configuration
-├── manage.py
-├── requirements.txt
+│   └── urls.py
+│
+├── frontend/                  # React SPA
+│   ├── src/
+│   │   ├── components/        # Reusable components
+│   │   │   ├── Navbar.jsx
+│   │   │   └── ConfirmModal.jsx
+│   │   ├── pages/             # Page components
+│   │   │   ├── Home.jsx
+│   │   │   ├── PostDetail.jsx
+│   │   │   ├── PostForm.jsx
+│   │   │   ├── Login.jsx
+│   │   │   ├── Register.jsx
+│   │   │   ├── UserPosts.jsx
+│   │   │   ├── AdminDashboard.jsx
+│   │   │   ├── AdminPosts.jsx
+│   │   │   └── AdminUsers.jsx
+│   │   ├── context/           # Auth context
+│   │   │   └── AuthContext.jsx
+│   │   ├── services/          # API services
+│   │   │   └── api.js
+│   │   ├── App.jsx            # Main app
+│   │   └── main.jsx           # Entry point
+│   ├── index.html
+│   ├── package.json
+│   ├── vite.config.js
+│   ├── tailwind.config.js
+│   └── Dockerfile.dev
+│
+├── Dockerfile                 # Production multi-stage build
+├── docker-compose.yml         # Development orchestration
+├── requirements.txt           # Python dependencies
 └── README.md
 ```
 
-## Models
+## Quick Start
 
-### Post
-- `title`: CharField(max_length=200)
-- `content`: TextField
-- `author`: ForeignKey to User
-- `created_at`: DateTimeField(auto_now_add=True)
-- `updated_at`: DateTimeField(auto_now=True)
-
-## Views
-
-### Class-Based Views
-- `HomeView`: List all posts with pagination and search
-- `PostDetailView`: Display single post
-- `PostCreateView`: Create new post (login required)
-- `PostUpdateView`: Update post (author only)
-- `PostDeleteView`: Delete post (author only)
-- `UserPostsView`: Display posts by specific user
-- `CustomLoginView`: User login with Bootstrap styling
-
-### Function-Based Views
-- `register_view`: User registration
-- `logout_view`: User logout
-
-## Installation & Setup
-
-### Prerequisites
-- Python 3.8 or higher
-- pip (Python package installer)
-
-### Step 1: Create Virtual Environment (Recommended)
+### Option 1: Docker (Recommended)
 
 ```bash
-# Windows
-python -m venv venv
-venv\Scripts\activate
+# Clone and start everything
+git clone <repo-url>
+cd django-blog-app
 
-# macOS/Linux
-python3 -m venv venv
-source venv/bin/activate
+# Build and run
+docker-compose up --build
+
+# Access the app
+# Frontend: http://localhost:5173
+# Backend API: http://localhost:8000/api
 ```
 
-### Step 2: Install Dependencies
+### Option 2: Manual Setup
+
+#### Backend Setup
 
 ```bash
+# Install Python dependencies
 pip install -r requirements.txt
-```
 
-### Step 3: Apply Database Migrations
-
-```bash
-python manage.py makemigrations
+# Run migrations
 python manage.py migrate
-```
 
-### Step 4: Create Superuser (Optional)
-
-```bash
+# Create superuser (optional)
 python manage.py createsuperuser
-```
 
-### Step 5: Run Development Server
-
-```bash
+# Start Django server
 python manage.py runserver
 ```
 
-### Step 6: Access the Application
+#### Frontend Setup
 
-Open your browser and navigate to: http://127.0.0.1:8000/
+```bash
+# In a new terminal, navigate to frontend
+cd frontend
 
-## Usage
+# Install dependencies
+npm install
 
-### As a Guest
-- View all blog posts
-- Search posts by title or content
-- View individual post details
-- View posts by specific users
+# Start development server
+npm run dev
 
-### As a Registered User
-- Create new blog posts
-- Edit your own posts
-- Delete your own posts
-- View all your posts on your profile page
+# Access at http://localhost:5173
+```
 
-### Admin Dashboard
-Admins are redirected to the custom Bootstrap-styled admin dashboard at `/admin/dashboard/` after login.
+## API Endpoints
 
-The original Django admin is still available at: http://127.0.0.1:8000/admin/
+### Authentication
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/auth/login/` | User login (returns JWT) |
+| POST | `/api/auth/register/` | User registration |
+| POST | `/api/auth/refresh/` | Token refresh |
+| GET | `/api/auth/me/` | Current user info |
 
-## URL Patterns
+### Posts
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/posts/` | List all posts (paginated) |
+| POST | `/api/posts/` | Create new post |
+| GET | `/api/posts/:id/` | Get post detail |
+| PUT | `/api/posts/:id/` | Update post |
+| DELETE | `/api/posts/:id/` | Delete post |
+| GET | `/api/users/:id/posts/` | Get user's posts |
 
-| URL | View | Name | Description |
-|-----|------|------|-------------|
-| `/` | HomeView | `blog-home` | List all posts |
-| `/post/<pk>/` | PostDetailView | `post-detail` | View single post |
-| `/post/new/` | PostCreateView | `post-create` | Create new post |
-| `/post/<pk>/update/` | PostUpdateView | `post-update` | Update post |
-| `/post/<pk>/delete/` | PostDeleteView | `post-delete` | Delete post |
-| `/user/<user_id>/posts/` | UserPostsView | `user-posts` | User's posts |
-| `/login/` | CustomLoginView | `login` | Login page |
-| `/register/` | register_view | `register` | Register page |
-| `/logout/` | logout_view | `logout` | Logout action |
-| `/admin/dashboard/` | AdminDashboardView | `admin-dashboard` | Custom admin dashboard |
-| `/admin/users/` | AdminUsersView | `admin-users` | Manage all users |
-| `/admin/posts/` | AdminPostsView | `admin-posts` | Manage all posts |
+### Admin
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/admin/stats/` | Dashboard statistics |
+| GET | `/api/admin/users/` | List all users |
+| DELETE | `/api/admin/posts/:id/delete/` | Delete any post |
 
-## Technologies Used
+## Environment Variables
 
-- **Backend**: Django 5.1+
-- **Frontend**: Bootstrap 5, Bootstrap Icons
-- **Database**: SQLite (default)
-- **Forms**: Django Forms with crispy-bootstrap5
-- **Containerization**: Docker, Docker Compose
+Create a `.env` file in the root directory:
+
+```env
+# Django
+DEBUG=1
+SECRET_KEY=your-secret-key-change-in-production
+DJANGO_SETTINGS_MODULE=blog_project.settings
+
+# CORS
+CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+
+# Database (optional - defaults to SQLite)
+DATABASE_URL=postgres://user:password@localhost:5432/blogdb
+```
+
+## Docker Commands
+
+```bash
+# Start all services
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Run migrations
+docker-compose exec backend python manage.py migrate
+
+# Create superuser
+docker-compose exec backend python manage.py createsuperuser
+
+# Rebuild after changes
+docker-compose up --build
+
+# Stop all services
+docker-compose down
+
+# Clean up volumes
+docker-compose down -v
+```
+
+## Development Workflow
+
+1. **Backend Development**: Edit Python files → Changes hot-reload automatically
+2. **Frontend Development**: Edit React components → Vite HMR updates instantly
+3. **API Testing**: Use the browsable API at http://localhost:8000/api/
+4. **Database**: SQLite file stored in `./data/`
+
+## Authentication Flow
+
+```
+1. User submits login credentials
+        ↓
+2. Django validates and returns JWT tokens
+   (access + refresh)
+        ↓
+3. React stores tokens in localStorage
+        ↓
+4. Axios interceptor adds token to requests
+        ↓
+5. On 401 error, automatically refreshes token
+        ↓
+6. Logout clears tokens and redirects
+```
 
 ## Customization
 
-### Change Database
-Edit `blog_project/settings.py`:
+### Change Port
 
+**Backend**: Edit `docker-compose.yml` or run with:
+```bash
+python manage.py runserver 0.0.0.0:8080
+```
+
+**Frontend**: Edit `frontend/vite.config.js`:
+```javascript
+server: {
+  port: 3000,
+}
+```
+
+### Change Database to PostgreSQL
+
+1. Update `requirements.txt`:
+```
+psycopg2-binary>=2.9.0
+```
+
+2. Update `blog_project/settings.py`:
 ```python
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'your_db_name',
-        'USER': 'your_username',
-        'PASSWORD': 'your_password',
-        'HOST': 'localhost',
+        'NAME': 'blogdb',
+        'USER': 'postgres',
+        'PASSWORD': 'password',
+        'HOST': 'db',
         'PORT': '5432',
     }
 }
 ```
 
-### Change Pagination
-Edit `blog/views.py` and modify `paginate_by` in `HomeView`:
+3. Add PostgreSQL service to `docker-compose.yml`
 
+## Production Deployment
+
+1. Set `DEBUG=0` in environment
+2. Change `SECRET_KEY` to a secure random string
+3. Configure `ALLOWED_HOSTS` with your domain
+4. Use PostgreSQL instead of SQLite
+5. Serve static files with WhiteNoise or CDN
+6. Set up proper CORS origins
+7. Use HTTPS for JWT security
+
+## Troubleshooting
+
+### CORS Errors
+Ensure `CORS_ALLOWED_ORIGINS` includes your frontend URL:
 ```python
-class HomeView(ListView):
-    paginate_by = 10  # Change to desired number
+CORS_ALLOWED_ORIGINS = [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+]
 ```
 
-## Docker Deployment
+### JWT Token Issues
+Clear browser localStorage:
+```javascript
+localStorage.clear()
+```
 
-### Quick Start with Docker Compose
+### Database Locked (SQLite)
+Stop the server and delete `data/db.sqlite3`, then run migrations again.
+
+## GitHub Repository Setup
+
+To upload this project to GitHub:
 
 ```bash
-# Build and start containers
-docker-compose up --build
+# Initialize git repository (if not already done)
+git init
 
-# Run migrations in container
-docker-compose exec web python manage.py migrate
+# Add all files
+git add .
 
-# Create superuser in container
-docker-compose exec web python manage.py createsuperuser
+# Commit
+git commit -m "Initial commit: Django + React blog with Docker"
+
+# Create repository on GitHub first, then:
+git remote add origin https://github.com/YOUR_USERNAME/django-blog-app.git
+
+# Push to GitHub
+git push -u origin main
 ```
 
-The application will be available at http://localhost:8000/
+### Repository URL Format
+```
+https://github.com/nguyendodary/django-blog-app.git
+```
 
-### Production Settings
-Before deploying to production:
-
-1. Change `SECRET_KEY` in environment variables
-2. Set `DEBUG = False`
-3. Add your domain to `ALLOWED_HOSTS`
-4. Configure static files with Whitenoise
-5. Use a production database (PostgreSQL/MySQL)
-
-## Security Features
-
-- CSRF protection on all forms
-- Login required for create/edit/delete operations
-- UserPassesTestMixin for author-only actions
-- Django's built-in authentication system
+### .gitignore Includes
+- Python cache files (`__pycache__`, `*.pyc`)
+- Node modules (`frontend/node_modules/`)
+- Database files (`data/`, `*.sqlite3`)
+- Environment files (`.env`, `.venv/`)
+- IDE files (`.vscode/`, `.idea/`)
 
 ## Contributing
 
 1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Submit a pull request
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
 ## License
 
